@@ -1,0 +1,98 @@
+version: 2
+
+sources:
+  - name: lakehouse
+    description: "Databricks tables created by the Lakeflow Declarative Pipeline."
+    database: "{{ var('source_catalog', 'main') }}"
+    schema: "{{ var('source_schema', 'ecommerce_lakehouse') }}"
+    tables:
+      - name: silver_orders
+        description: "Cleaned order records."
+      - name: silver_customers
+        description: "Cleaned customer records."
+      - name: silver_payments
+        description: "Cleaned payment records."
+      - name: gold_monthly_revenue
+        description: "Monthly revenue KPIs from the Gold layer."
+      - name: gold_customer_lifetime_value
+        description: "Customer lifetime value KPIs from the Gold layer."
+
+models:
+  - name: stg_orders
+    description: "Staging model for cleaned order data."
+    columns:
+      - name: order_id
+        description: "Unique order identifier."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer identifier linked to the order."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_purchase_date
+        tests:
+          - not_null
+
+  - name: stg_customers
+    description: "Staging model for cleaned customer data."
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier used by orders."
+        tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Stable customer identifier across multiple purchases."
+        tests:
+          - not_null
+
+  - name: stg_payments
+    description: "Staging model for cleaned payment data."
+    columns:
+      - name: payment_id
+        description: "Generated payment row identifier."
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Order identifier linked to the payment."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: payment_value
+        description: "Payment amount."
+        tests:
+          - not_null
+
+  - name: fct_monthly_revenue
+    description: "Monthly revenue fact table for BI reporting."
+    columns:
+      - name: order_purchase_month
+        description: "First day of the revenue month."
+        tests:
+          - unique
+          - not_null
+      - name: monthly_revenue
+        tests:
+          - not_null
+      - name: total_orders
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: "Customer dimension enriched with lifetime value metrics."
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier."
+        tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        tests:
+          - not_null

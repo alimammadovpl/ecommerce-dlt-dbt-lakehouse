@@ -1,0 +1,31 @@
+name: ecommerce_dlt_dbt_lakehouse
+version: "1.0.0"
+config-version: 2
+
+profile: ecommerce_lakehouse
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+vars:
+  source_catalog: main
+  source_schema: ecommerce_lakehouse
+
+models:
+  ecommerce_dlt_dbt_lakehouse:
+    staging:
+      +materialized: view
+      +tags:
+        - staging
+    marts:
+      +materialized: table
+      +tags:
+        - marts

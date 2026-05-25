@@ -1,0 +1,41 @@
+# Raw data
+*.csv
+data/*.csv
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.python-version
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+target/
+logs/
+dbt_packages/
+
+# Databricks local config
+.databricks/
+.databrickscfg
+databricks.yml
+
+# Power BI temporary files
+*.pbix.tmp
+*.pbit.tmp
+~$*.pbix
+~$*.pbit
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

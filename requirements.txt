@@ -1,0 +1,5 @@
+pyspark
+dbt-core
+dbt-databricks
+pandas
+python-dotenv
